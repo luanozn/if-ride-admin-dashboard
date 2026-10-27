@@ -4,8 +4,8 @@ import { ApplicationDetailsDialog } from '../application-details-dialog/applicat
 import { PageEvent } from '@angular/material/paginator';
 import { ApplicationStore } from './state/application.store';
 import { ApplicationStatus } from './state/models/application-status.enum';
-import { Application } from './state/models/application.model';
 import { GenericList } from '../../../shared/components/generic-list/generic-list';
+import { ApplicationDTO } from './state/models/application-dto.model';
 
 @Component({
   selector: 'app-applications',
@@ -21,10 +21,15 @@ export class ApplicationList {
   pageSize = 20;
   currentCNH?: string;
 
-  openDetails(user: Application) {
+  openDetails(user: ApplicationDTO) {
+    this.applicationStore.findById(user.id);
+
     this.dialog.open(ApplicationDetailsDialog, {
-      width: '500px',
+      width: '800px',
+      maxWidth: '95vw',
+      panelClass: 'large-dialog',
       data: user,
+      disableClose: true
     });
   }
 
@@ -36,6 +41,7 @@ export class ApplicationList {
       status: ApplicationStatus.PENDING,
       page: this.pageIndex,
       size: this.pageSize,
+      cnh: this.currentCNH,
     });
   }
 

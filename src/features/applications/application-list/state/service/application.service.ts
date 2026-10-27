@@ -11,6 +11,10 @@ import { ApplicationDTO } from '../models/application-dto.model';
 export class ApplicationService extends BaseService<ApplicationDTO> {
   protected readonly path = 'v1/driver-requests';
 
+  getById(id: string): Observable<ApplicationDTO> {
+    return this.get(`${id}`)
+  }
+
   getDriverApplications(status?: ApplicationStatus, page?: number, size?: number, cnh?: string): Observable<Page<ApplicationDTO>> {
     let queryParams = new HttpParams({
       fromObject: {
