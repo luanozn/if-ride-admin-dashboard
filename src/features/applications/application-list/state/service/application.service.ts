@@ -6,6 +6,7 @@ import { ApplicationStatus } from '../models/application-status.enum';
 import { HttpParams } from '@angular/common/http';
 import { Page } from '../../../../../shared/models/utils/page.model';
 import { ApplicationDTO } from '../models/application-dto.model';
+import { CnhSecurityCodeDTO } from '../models/cnh-security-code-dto.model';
 
 @Injectable({ providedIn: 'root' })
 export class ApplicationService extends BaseService<ApplicationDTO> {
@@ -13,6 +14,10 @@ export class ApplicationService extends BaseService<ApplicationDTO> {
 
   getById(id: string): Observable<ApplicationDTO> {
     return this.get(`${id}`)
+  }
+
+  getCnhSecurityCodeForApplication(id: string): Observable<CnhSecurityCodeDTO> {
+    return this.getGeneric<CnhSecurityCodeDTO>(`${id}/security-code`);
   }
 
   getDriverApplications(status?: ApplicationStatus, page?: number, size?: number, cnh?: string): Observable<Page<ApplicationDTO>> {

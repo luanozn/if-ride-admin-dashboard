@@ -19,6 +19,11 @@ export abstract class BaseService<T> {
     return this.http.get<T>(url, { params });
   }
 
+  protected getGeneric<Y>(path?: string, params?: HttpParams): Observable<Y> {
+    const url = path ? `${this.url}/${path}` : this.url;
+    return this.http.get<Y>(url, { params });
+  }
+
   protected getPaged(path?: string, params?: HttpParams): Observable<Page<T>> {
     const url = path ? `${this.url}/${path}` : this.url;
     return this.http.get<Page<T>>(url, { params });

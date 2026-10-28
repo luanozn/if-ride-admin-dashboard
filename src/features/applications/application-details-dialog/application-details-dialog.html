@@ -38,33 +38,93 @@
             <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">E-mail</span>
             <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">{{ app.requester.email }}</span>
           </div>
+
           <div class="flex flex-col">
-            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">CNH Informada</span>
-            <span
-              class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
-            {{ app.cnhNumber }}
-          </span>
+            <div class="flex items-center mb-1">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">CNH Informada</span>
+              <a href="https://portalservicos.senatran.serpro.gov.br/#/condutor/validar-cnh"
+                 target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] !pl-3 font-medium text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                Validar <mat-icon class="!text-[12px] !w-[12px] !h-[12px]">open_in_new</mat-icon>
+              </a>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.cnhNumber }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.cnhNumber, 'CNH')" matTooltip="Copiar CNH">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
           </div>
+
           <div class="flex flex-col">
             <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Tipo de CNH</span>
-            <span
-              class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
-        {{ app.cnhCategory || 'Não informado' }}
-      </span>
+            <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+              {{ app.cnhCategory || 'Não informado' }}
+            </span>
           </div>
+
           <div class="flex flex-col">
-            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">CPF</span>
-            <span
-              class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
-        {{ app.requester.cpf || 'Não informado' }}
-      </span>
+            <div class="flex items-center mb-1">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">CPF</span>
+              <a href="https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp"
+                 target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] !pl-3 font-medium text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                Validar <mat-icon class="!text-[12px] !w-[12px] !h-[12px]">open_in_new</mat-icon>
+              </a>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.requester.cpf || 'Não informado' }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.requester.cpf, 'CPF')" matTooltip="Copiar CPF">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
           </div>
+
           <div class="flex flex-col">
             <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Validade CNH</span>
-            <span
-              class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
-        {{ app.cnhExpiration || 'Não informado' }}
-      </span>
+            <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+              {{ app.cnhExpiration || 'Não informado' }}
+            </span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Número de segurança da CNH</span>
+            <div class="flex items-center gap-2">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 px-3 py-1 rounded-lg min-w-[80px] text-center flex items-center justify-center h-[36px]">
+                @if (isLoadingSecurityCode()) {
+                  <mat-spinner diameter="18"></mat-spinner>
+                } @else {
+                  {{ securityCode() || '••••' }}
+                }
+              </span>
+              @if (app.applicationStatus === 'PENDING') {
+                <button mat-icon-button (click)="toggleSecurityCode()" [disabled]="isLoadingSecurityCode()"
+                        [matTooltip]="securityCode() ? 'Ocultar código' : 'Revelar código'">
+                  <mat-icon class="text-gray-400">
+                    {{ securityCode() ? 'visibility_off' : 'visibility' }}
+                  </mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Data de Nascimento</span>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.requester.birthDate || 'Não informado' }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.requester.birthDate, 'Data de Nascimento')" matTooltip="Copiar Data">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
           </div>
         </div>
       </div>
