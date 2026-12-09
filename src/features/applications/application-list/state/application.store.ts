@@ -14,25 +14,34 @@ export type ApplicationStore = {
   entities: Application[];
   totalItems: number;
   loading: boolean;
+  selectedEntity?: ApplicationDTO;
+  loadingSelected: boolean;
+  errorState: boolean;
 };
 
 export const initialState: ApplicationStore = {
   entities: [],
   totalItems: 0,
   loading: false,
+  selectedEntity: undefined,
+  loadingSelected: false,
+  errorState: false,
 };
 
 export const ApplicationStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ entities, loading, totalItems }) => ({
+  withComputed(({ entities, loading, totalItems, selectedEntity, loadingSelected, errorState }) => ({
 
     pendingApplications: computed(() =>
       entities().filter(app => app.applicationStatus === ApplicationStatus.PENDING)
     ),
     totalEntitiesOnPage: computed(() => entities().length),
     totalEntities: computed(()=> totalItems()),
-    isInitialLoading: computed(() => loading() && entities().length === 0)
+    isInitialLoading: computed(() => loading() && entities().length === 0),
+    loadingSelectedApplication: computed(() => loadingSelected()),
+    selectedApplication: computed(() => selectedEntity ? selectedEntity() : undefined),
+    hadError: computed(() => errorState())
 
   })),
   withMethods(
@@ -64,6 +73,27 @@ export const ApplicationStore = signalStore(
           )
         )
       ),
+
+      async clearErrorSelected(): Promise<void> {
+        patchState(store, { errorState: false, loading: false, loadingSelected: false });
+      },
+
+      async findById(id: string): Promise<ApplicationDTO | undefined> {
+        patchState(store, { selectedEntity: undefined, loadingSelected: true, errorState: false });
+        let foundItem = undefined;
+        try {
+          foundItem = await firstValueFrom(applicationService.getById(id));
+          patchState(store, { selectedEntity: foundItem, loadingSelected: false });
+        } catch (error) {
+          patchState(store, { selectedEntity: undefined, loadingSelected: false, errorState: true });
+          snack.open('Não foi possível carregar os detalhes do administrador', 'Fechar', {
+            duration: 8000,
+            panelClass: ['error-snackbar'],
+          });
+        }
+
+        return foundItem;
+      },
 
       async approve(userId: string): Promise<boolean> {
         patchState(store, { loading: true });

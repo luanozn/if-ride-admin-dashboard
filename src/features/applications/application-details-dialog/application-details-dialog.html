@@ -1,4 +1,4 @@
-<h2 mat-dialog-title class="!m-0 !p-6 !pb-4 border-b border-gray-100">
+<h2 mat-dialog-title class="!m-0 !pb-4 border-b border-gray-100">
   <div class="flex items-center gap-3">
     <div class="bg-[#3b8c2e]/15 w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[#3b8c2e]">
       <mat-icon>assignment_ind</mat-icon>
@@ -8,30 +8,158 @@
 </h2>
 
 <mat-dialog-content class="!p-6 mat-typography min-w-[400px]">
-  <div class="bg-gray-50 rounded-xl p-5 mb-5 border border-gray-100">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="flex flex-col">
-        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Requerente</span>
-        <span class="text-lg font-bold text-gray-900">{{ data.requester.name }}</span>
-      </div>
-      <div class="flex flex-col">
-        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">CNH Informada</span>
-        <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
-          {{ data.cnhNumber }}
-        </span>
-      </div>
+  @if (isLoadingDetails()) {
+    <div class="flex flex-col items-center justify-center py-8 gap-4">
+      <mat-progress-spinner color="primary" mode="indeterminate" diameter="48"></mat-progress-spinner>
+      <span class="text-gray-500 font-medium">Buscando detalhes atualizados...</span>
     </div>
-  </div>
+  } @else if (hadError()) {
+    <div class="flex flex-col items-center justify-center py-8 gap-4 text-center">
+      <div class="bg-red-100 text-red-600 w-16 h-16 rounded-full flex items-center justify-center">
+        <mat-icon class="!w-8 !h-8 !text-3xl">error_outline</mat-icon>
+      </div>
+      <h3 class="text-lg font-bold text-gray-800">Falha ao carregar detalhes</h3>
+      <p class="text-sm text-gray-500 max-w-xs">
+        Não foi possível obter os dados completos deste candidato. As ações de aprovação foram bloqueadas por segurança.
+      </p>
+      <button mat-flat-button color="primary" class="!rounded-full mt-2" (click)="retryLoad()">
+        Tentar Novamente
+      </button>
+    </div>
+  } @else {
+    @if (selectedApplication() ?? data; as app) {
+      <div class="bg-gray-50 rounded-xl p-5 mb-5 border border-gray-100 animate-fade-in">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Requerente</span>
+            <span class="text-lg font-bold text-gray-900">{{ app.requester.name }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">E-mail</span>
+            <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">{{ app.requester.email }}</span>
+          </div>
 
-  <div *ngIf="showDenyInput" class="mt-6 transition-all duration-300">
-    <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Motivo da recusa</mat-label>
-      <textarea matInput [formControl]="denialReason" rows="3" maxlength="255"
-                placeholder="Ex: CNH ilegível, documento vencido..."></textarea>
-      <mat-hint align="end">{{ denialReason.value?.length || 0 }}/255</mat-hint>
-      <mat-error *ngIf="denialReason.hasError('required')">A justificativa é obrigatória.</mat-error>
-    </mat-form-field>
-  </div>
+          <div class="flex flex-col">
+            <div class="flex items-center mb-1">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">CNH Informada</span>
+              <a href="https://portalservicos.senatran.serpro.gov.br/#/condutor/validar-cnh"
+                 target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] !pl-3 font-medium text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                Validar <mat-icon class="!text-[12px] !w-[12px] !h-[12px]">open_in_new</mat-icon>
+              </a>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.cnhNumber }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.cnhNumber, 'CNH')" matTooltip="Copiar CNH">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Tipo de CNH</span>
+            <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+              {{ app.cnhCategory || 'Não informado' }}
+            </span>
+          </div>
+
+          <div class="flex flex-col">
+            <div class="flex items-center mb-1">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">CPF</span>
+              <a href="https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp"
+                 target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] !pl-3 font-medium text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                Validar <mat-icon class="!text-[12px] !w-[12px] !h-[12px]">open_in_new</mat-icon>
+              </a>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.requester.cpf || 'Não informado' }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.requester.cpf, 'CPF')" matTooltip="Copiar CPF">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Validade CNH</span>
+            <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+              {{ app.cnhExpiration || 'Não informado' }}
+            </span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Número de segurança da CNH</span>
+            <div class="flex items-center gap-2">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 px-3 py-1 rounded-lg min-w-[80px] text-center flex items-center justify-center h-[36px]">
+                @if (isLoadingSecurityCode()) {
+                  <mat-spinner diameter="18"></mat-spinner>
+                } @else {
+                  {{ securityCode() || '••••' }}
+                }
+              </span>
+              @if (app.applicationStatus === 'PENDING') {
+                <button mat-icon-button (click)="toggleSecurityCode()" [disabled]="isLoadingSecurityCode()"
+                        [matTooltip]="securityCode() ? 'Ocultar código' : 'Revelar código'">
+                  <mat-icon class="text-gray-400">
+                    {{ securityCode() ? 'visibility_off' : 'visibility' }}
+                  </mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Data de Nascimento</span>
+            <div class="flex items-center gap-1">
+              <span class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+                {{ app.requester.birthDate || 'Não informado' }}
+              </span>
+              <button mat-icon-button class="!w-8 !h-8 text-gray-400 hover:text-gray-700"
+                      (click)="copyToClipboard(app.requester.birthDate, 'Data de Nascimento')" matTooltip="Copiar Data">
+                <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="showDenyInput" class="mt-6 transition-all duration-300">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Motivo da recusa</mat-label>
+          <textarea matInput [formControl]="denialReason" rows="3" maxlength="255"
+                    placeholder="Ex: CNH ilegível, documento vencido..."></textarea>
+          <mat-hint align="end">{{ denialReason.value?.length || 0 }}/255</mat-hint>
+          <mat-error *ngIf="denialReason.hasError('required')">A justificativa é obrigatória.</mat-error>
+        </mat-form-field>
+      </div>
+    } @else {
+      <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-4 text-sm">
+        Não foi possível carregar os detalhes completos. Exibindo dados básicos.
+      </div>
+      <div class="bg-gray-50 rounded-xl p-5 mb-5 border border-gray-100 opacity-70">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Requerente</span>
+            <span class="text-lg font-bold text-gray-900">{{ data.requester.name }}</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">CNH Informada</span>
+            <span
+              class="text-base font-medium text-gray-700 font-mono bg-white border border-gray-200 w-fit px-3 py-1 rounded-lg">
+            {{ data.cnhNumber }}
+          </span>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="!p-4 !px-6 border-t border-gray-100 bg-gray-50/50">
@@ -43,13 +171,15 @@
     <button mat-flat-button class="!rounded-full !bg-[#b91a2b] text-white hover:!bg-[#93001a]" (click)="showDeny()">
       Recusar Motorista
     </button>
-    <button mat-flat-button class="!rounded-full !bg-[#3b8c2e] text-white hover:!bg-[#2e6d23]" (click)="approveApplication()">
+    <button mat-flat-button class="!rounded-full !bg-[#3b8c2e] text-white hover:!bg-[#2e6d23]"
+            (click)="approveApplication()">
       Aprovar Acesso
     </button>
   </ng-container>
 
   <ng-container *ngIf="showDenyInput">
-    <button mat-flat-button class="!rounded-full !bg-[#b91a2b] text-white hover:!bg-[#93001a]" (click)="denyApplication()">
+    <button mat-flat-button class="!rounded-full !bg-[#b91a2b] text-white hover:!bg-[#93001a]"
+            (click)="denyApplication()">
       Confirmar Rejeição
     </button>
   </ng-container>

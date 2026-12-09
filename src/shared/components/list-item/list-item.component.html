@@ -9,9 +9,9 @@
       <span class="text-sm font-medium text-gray-500 block mb-0.5">Nome completo</span>
       <span class="text-xl font-bold text-gray-950">{{ user.name }}</span>
     </div>
-    <div class="flex items-center gap-3 bg-gray-100 px-4 py-2 rounded-xl self-start md:self-center w-fit" *ngIf="user.document">
+    <div class="flex items-center gap-3 bg-gray-100 px-4 py-2 rounded-xl self-start md:self-center w-fit" *ngIf="user.email">
       <mat-icon class="text-gray-400 text-base">card_membership</mat-icon>
-      <span class="text-sm text-gray-700 font-mono">Documento: <strong>{{ user.document }}</strong></span>
+      <span class="text-sm text-gray-700 font-mono">E-mail: <strong>{{ user.email }}</strong></span>
     </div>
   </div>
 
