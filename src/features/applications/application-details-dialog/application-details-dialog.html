@@ -112,6 +112,15 @@
                 </button>
               }
             </div>
+
+            @if (securityCode()) {
+              <div class="mt-2 w-full max-w-[150px] animate-fade-in">
+                <mat-progress-bar mode="determinate" [value]="progress()" color="warn"></mat-progress-bar>
+                <span class="text-[10px] text-gray-500 mt-1 block text-right font-medium">
+                  Ocultando em {{ timeLeft() }}s
+                </span>
+              </div>
+            }
           </div>
 
           <div class="flex flex-col">
@@ -133,7 +142,7 @@
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Motivo da recusa</mat-label>
           <textarea matInput [formControl]="denialReason" rows="3" maxlength="255"
-                    placeholder="Ex: CNH ilegível, documento vencido..."></textarea>
+                    placeholder="Ex: Documento vencido, CPF condiz com o dono da CNH..."></textarea>
           <mat-hint align="end">{{ denialReason.value?.length || 0 }}/255</mat-hint>
           <mat-error *ngIf="denialReason.hasError('required')">A justificativa é obrigatória.</mat-error>
         </mat-form-field>

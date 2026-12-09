@@ -7,6 +7,7 @@ import {
 import { MatError, MatFormField, MatHint, MatInput, MatLabel } from '@angular/material/input';
 import { NgIf } from '@angular/common';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatProgressBar } from '@angular/material/progress-bar'; // <-- NOVO IMPORT
 import { ApplicationStore } from '../application-list/state/application.store';
 import { ApplicationDTO } from '../application-list/state/models/application-dto.model';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -28,6 +29,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     MatError,
     NgIf,
     MatProgressSpinner,
+    MatProgressBar, // <-- ADICIONADO AOS IMPORTS DO COMPONENTE
     MatDialogActions,
     MatButton,
     MatDialogClose,
@@ -52,7 +54,10 @@ export class ApplicationDetailsDialog implements OnDestroy {
 
   securityCode = signal<string | null>(null);
   isLoadingSecurityCode = signal<boolean>(false);
-  private hideCodeTimeout: any;
+
+  timeLeft = signal<number>(30);
+  progress = signal<number>(100);
+  private hideCodeInterval: any;
 
   constructor(
     @Inject(MAT_DIALOG_DATA) public data: ApplicationDTO,
@@ -95,10 +100,11 @@ export class ApplicationDetailsDialog implements OnDestroy {
         this.securityCode.set(res.securityNumber);
         this.isLoadingSecurityCode.set(false);
 
-        this.hideCodeTimeout = setTimeout(() => this.hideSecurityCode(), 30000);
+        // Inicia a contagem regressiva
+        this.startCountdown();
       },
       error: (_) => {
-        this.isLoadingSecurityCode.set(false)
+        this.isLoadingSecurityCode.set(false);
         this.snack.open('Erro ao buscar código de segurança', 'Fechar', {
           duration: 4000,
           panelClass: ['error-snackbar'],
@@ -107,10 +113,34 @@ export class ApplicationDetailsDialog implements OnDestroy {
     });
   }
 
+  private startCountdown() {
+    this.timeLeft.set(30);
+    this.progress.set(100);
+
+    const totalTime = 30000; // 30 segundos
+    const intervalTime = 100; // Atualiza a cada 100ms
+    let elapsedTime = 0;
+
+    this.hideCodeInterval = setInterval(() => {
+      elapsedTime += intervalTime;
+
+      const remaining = Math.max(0, totalTime - elapsedTime);
+      this.timeLeft.set(Math.ceil(remaining / 1000));
+      this.progress.set((remaining / totalTime) * 100);
+
+      if (remaining <= 0) {
+        this.hideSecurityCode();
+      }
+    }, intervalTime);
+  }
+
   hideSecurityCode() {
-    this.securityCode.set(null)
-    if (this.hideCodeTimeout) {
-      clearTimeout(this.hideCodeTimeout);
+    this.securityCode.set(null);
+    this.timeLeft.set(30);
+    this.progress.set(100);
+
+    if (this.hideCodeInterval) {
+      clearInterval(this.hideCodeInterval);
     }
   }
 
@@ -120,7 +150,7 @@ export class ApplicationDetailsDialog implements OnDestroy {
     navigator.clipboard.writeText(text).then(() => {
       this.snack.open(`${fieldName} copiado com sucesso!`, 'Fechar', {
         duration: 3000,
-        panelClass: ['success-snackbar'] // ou a classe padrão que você usa
+        panelClass: ['success-snackbar']
       });
     }).catch((err) => {
       console.error('Erro ao copiar: ', err);
@@ -132,8 +162,8 @@ export class ApplicationDetailsDialog implements OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.hideCodeTimeout) {
-      clearTimeout(this.hideCodeTimeout);
+    if (this.hideCodeInterval) {
+      clearInterval(this.hideCodeInterval);
     }
   }
 }
