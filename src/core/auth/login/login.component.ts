@@ -9,6 +9,7 @@ import { MatCardModule } from '@angular/material/card';
 import { LoginStore } from './state/user-login.store';
 import { LoginRequest } from '../model/login-request.model';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
 
 @Component({
   standalone: true,
@@ -22,6 +23,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
     ReactiveFormsModule,
     CommonModule,
     MatProgressSpinner,
+    RouterLink,
   ],
   templateUrl: './login.component.html',
 })

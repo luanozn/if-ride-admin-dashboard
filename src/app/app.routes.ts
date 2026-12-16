@@ -8,6 +8,11 @@ export const routes: Routes = [
     loadComponent: () => import('../core/auth/login/login.component').then(m => m.LoginComponent)
   },
   {
+    path: 'forgot-password',
+    canActivate: [defaultAuthGuard],
+    loadComponent: () => import('../core/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
     path: '',
     canActivate: [dashboardAuthGuard], // Protege o sistema. Se não tiver token, joga pro login.
     loadComponent: () => import('../core/layout-container/layout-container').then(m => m.LayoutContainer),

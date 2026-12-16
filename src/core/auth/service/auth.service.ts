@@ -17,4 +17,13 @@ export class AuthService extends BaseService<LoginResponse> {
       new HttpContext().set(IS_PUBLIC, true),
     ));
   }
+
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(
+      this.post(
+        {email},
+        'forgot-password'
+      )
+    )
+  }
 }
