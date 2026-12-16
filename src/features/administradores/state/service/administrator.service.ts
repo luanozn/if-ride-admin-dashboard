@@ -4,6 +4,7 @@ import { AdministratorDTO } from '../models/administrator-dto.model';
 import { HttpParams } from '@angular/common/http';
 import { Page } from '../../../../shared/models/utils/page.model';
 import { Observable } from 'rxjs';
+import { CreateAdminRequest } from '../models/create-admin-request.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdministratorService extends BaseService<AdministratorDTO> {
@@ -27,5 +28,9 @@ export class AdministratorService extends BaseService<AdministratorDTO> {
 
   deleteAdministrator(administratorId: string): Observable<void> {
     return this.delete(administratorId);
+  }
+
+  createAdmin(payload: CreateAdminRequest): Observable<AdministratorDTO> {
+    return this.post<CreateAdminRequest>(payload, 'users/admin');
   }
 }

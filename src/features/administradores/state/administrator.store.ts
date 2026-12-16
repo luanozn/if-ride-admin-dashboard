@@ -1,5 +1,12 @@
 import { AdministratorDTO } from './models/administrator-dto.model';
-import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from '@ngrx/signals';
 import { computed, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
@@ -8,6 +15,9 @@ import { tapResponse } from '@ngrx/operators';
 import { Page } from '../../../shared/models/utils/page.model';
 import { AdministratorService } from './service/administrator.service';
 import { Administrator } from './models/administrator.model';
+import { HttpErrorResponse } from '@angular/common/http';
+import { CreateAdminRequest } from './models/create-admin-request.model';
+import { Role } from '../../../shared/models/auth/role.enum';
 
 export type AdministratorStore = {
   entities: Administrator[];
@@ -32,7 +42,8 @@ export const AdministratorStore = signalStore(
 
   withMethods(
     (store, administratorService = inject(AdministratorService), snack = inject(MatSnackBar)) => ({
-      getAdministratorsByPage: rxMethod<{ page: number; size: number, search?: string }>(
+
+      getAdministratorsByPage: rxMethod<{ page: number; size: number; search?: string }>(
         pipe(
           tap(() => patchState(store, { entities: [], loading: true })),
 
@@ -71,10 +82,53 @@ export const AdministratorStore = signalStore(
           return true;
         } catch (error) {
           patchState(store, { loading: false });
-          snack.open('Erro ao deletar o administrador', 'Fechar', { duration: 8000, panelClass: ['error-snackbar'] });
+          snack.open('Erro ao deletar o administrador', 'Fechar', {
+            duration: 8000,
+            panelClass: ['error-snackbar'],
+          });
           return false;
         }
       },
+
+      async create(payload: CreateAdminRequest): Promise<boolean> {
+        try {
+          const response = await firstValueFrom(administratorService.createAdmin(payload));
+
+          const newAdmin = Administrator.from({
+            id: response.id,
+            name: response.name ?? payload.name,
+            email: response.email ?? payload.email,
+            cpf: response.cpf ?? payload.documentNumber,
+            role: Role.ADMIN,
+          });
+
+          patchState(store, {
+            entities: [newAdmin, ...store.entities()],
+            totalItems: store.totalItems() + 1,
+          });
+
+          snack.open('Administrador criado com sucesso', 'Fechar', { duration: 4000 });
+          return true;
+        } catch (error) {
+          let message = 'Erro ao criar administrador';
+
+          if (error instanceof HttpErrorResponse) {
+            if (error.status === 409) {
+              message = 'E-mail ou CPF já cadastrados no sistema.';
+            } else if (error.status === 400) {
+              message = 'Dados inválidos. Verifique as informações e tente novamente.';
+            } else if (error.status === 403) {
+              message = 'Você não tem permissão para criar administradores.';
+            } else if (error.status === 0) {
+              message = 'Não foi possível conectar ao servidor.';
+            }
+          }
+
+          snack.open(message, 'Fechar', { duration: 8000, panelClass: ['error-snackbar'] });
+          return false;
+        }
+      },
+
     }),
   ),
 
@@ -83,7 +137,7 @@ export const AdministratorStore = signalStore(
       store.getAdministratorsByPage({ page: 0, size: 20, search: '' });
     },
     onDestroy() {
-      console.log('ApplicationStore destruído');
-    }
-  })
+      console.log('AdministratorStore destruído');
+    },
+  }),
 );

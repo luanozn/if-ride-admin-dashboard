@@ -1,9 +1,22 @@
-<div class="p-6 md:p-8">
-  <div class="flex items-center justify-between mb-6">
-    <h2 class="text-2xl font-bold text-gray-900 tracking-tight m-0">Novo Administrador</h2>
-    <button mat-icon-button (click)="cancel()" class="text-gray-500 hover:text-gray-900 transition-colors">
-      <mat-icon>close</mat-icon>
-    </button>
+<!-- features/administradores/admin-form-dialog/admin-form-diaog.component.html -->
+
+<h2 mat-dialog-title class="!m-0 !pb-4 border-b border-gray-100">
+  <div class="flex items-center gap-3">
+    <div class="bg-[#3b8c2e]/15 w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[#3b8c2e]">
+      <mat-icon>admin_panel_settings</mat-icon>
+    </div>
+    <span class="text-2xl font-bold text-gray-800">Novo Administrador</span>
+  </div>
+</h2>
+
+<mat-dialog-content class="!p-6 mat-typography min-w-[400px]">
+
+  <div class="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl p-4 mb-5 flex items-start gap-3">
+    <mat-icon class="!text-amber-600 shrink-0">info</mat-icon>
+    <p class="!m-0">
+      O novo administrador será criado com uma senha aleatória. No primeiro acesso, ele deverá
+      usar o fluxo <strong>"Esqueci minha senha"</strong> para definir a própria credencial.
+    </p>
   </div>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
@@ -14,6 +27,9 @@
         <input matInput formControlName="name" placeholder="Ex: Tricia McMillan">
         @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
           <mat-error>O nome é obrigatório</mat-error>
+        }
+        @if (form.get('name')?.hasError('minlength') && form.get('name')?.touched) {
+          <mat-error>O nome deve ter no mínimo 3 caracteres</mat-error>
         }
       </mat-form-field>
 
@@ -29,8 +45,16 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Data de nascimento</mat-label>
+        <input matInput type="date" formControlName="birthDate">
+        @if (form.get('birthDate')?.hasError('required') && form.get('birthDate')?.touched) {
+          <mat-error>A data de nascimento é obrigatória</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full md:col-span-2">
         <mat-label>CPF</mat-label>
-        <input matInput formControlName="documentNumber" placeholder="Ex: 123.456.789-00" maxlength="11">
+        <input matInput formControlName="documentNumber" placeholder="Ex: 123.456.789-00" maxlength="14">
         @if (form.get('documentNumber')?.hasError('required') && form.get('documentNumber')?.touched) {
           <mat-error>O documento é obrigatório</mat-error>
         }
@@ -39,26 +63,26 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline" class="w-full md:col-span-2">
-        <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="password" placeholder="Mínimo 8 caracteres">
-        @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-          <mat-error>A senha é obrigatória</mat-error>
-        }
-        @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-          <mat-error>A senha deve ter no mínimo 8 caracteres</mat-error>
-        }
-      </mat-form-field>
-
-    </div>
-
-    <div class="flex items-center justify-end gap-3 mt-8 pt-4 border-t border-gray-100">
-      <button mat-button type="button" class="rounded-full px-6 py-2" (click)="cancel()">
-        Cancelar
-      </button>
-      <button mat-flat-button color="primary" type="submit" class="rounded-full px-6 py-2 font-semibold" [disabled]="!form.valid">
-        Cadastrar
-      </button>
     </div>
   </form>
-</div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="!p-4 !px-6 border-t border-gray-100 bg-gray-50/50">
+  <button mat-button
+          class="!rounded-full text-gray-600 hover:bg-gray-100"
+          (click)="cancel()"
+          [disabled]="isLoading()">
+    Cancelar
+  </button>
+
+  <button mat-flat-button
+          class="!rounded-full !bg-[#3b8c2e] text-white hover:!bg-[#2e6d23]"
+          (click)="onSubmit()"
+          [disabled]="form.invalid || isLoading()">
+    @if (isLoading()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      Cadastrar
+    }
+  </button>
+</mat-dialog-actions>
